@@ -1,0 +1,109 @@
+{
+  "info": {
+    "name": "CV API - UTCH BIS",
+    "description": "Coleccion para probar la API REST del CV (U3 > E2 > Creacion de CV con API REST)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" }
+  ],
+  "item": [
+    { "name": "GET CV completo", "request": { "method": "GET", "url": "{{baseUrl}}/api/cv" } },
+    { "name": "GET Datos Personales", "request": { "method": "GET", "url": "{{baseUrl}}/api/cv/datos-personales" } },
+    {
+      "name": "PUT Datos Personales",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/cv/datos-personales",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Alan\",\n  \"perfilProfesional\": \"Desarrollador Full-Stack...\",\n  \"universidad\": \"UTCH BIS\",\n  \"nivelEstudios\": \"Cuarto cuatrimestre\",\n  \"correo\": \"alan@example.com\",\n  \"certificaciones\": [\"Google Developer Profile\"]\n}"
+        }
+      }
+    },
+    { "name": "GET Experiencia (todas)", "request": { "method": "GET", "url": "{{baseUrl}}/api/cv/experiencia" } },
+    { "name": "GET Experiencia por ID", "request": { "method": "GET", "url": "{{baseUrl}}/api/cv/experiencia/1" } },
+    {
+      "name": "POST Experiencia",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/cv/experiencia",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"puesto\": \"Desarrollador Backend\",\n  \"organizacion\": \"Nuevo Proyecto\",\n  \"descripcion\": \"Descripcion de ejemplo\",\n  \"tecnologias\": [\"Java\", \"Spring Boot\"],\n  \"fechaInicio\": \"2026-06\",\n  \"fechaFin\": \"Presente\"\n}"
+        }
+      }
+    },
+    {
+      "name": "PUT Experiencia",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/cv/experiencia/1",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"puesto\": \"Desarrollador Full-Stack Senior\",\n  \"organizacion\": \"Mapa de Voluntariados (Chihuahua)\",\n  \"descripcion\": \"Descripcion actualizada\",\n  \"tecnologias\": [\"Python\", \"Flask\"],\n  \"fechaInicio\": \"2026-01\",\n  \"fechaFin\": \"2026-03\"\n}"
+        }
+      }
+    },
+    { "name": "DELETE Experiencia", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/cv/experiencia/1" } },
+
+    { "name": "GET Educacion (todas)", "request": { "method": "GET", "url": "{{baseUrl}}/api/cv/educacion" } },
+    { "name": "GET Educacion por ID", "request": { "method": "GET", "url": "{{baseUrl}}/api/cv/educacion/1" } },
+    {
+      "name": "POST Educacion",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/cv/educacion",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"institucion\": \"Curso en linea\",\n  \"nivel\": \"Certificacion\",\n  \"periodo\": \"2026\",\n  \"fechaInicio\": \"2026-01\",\n  \"fechaFin\": \"2026-02\",\n  \"enCurso\": false\n}"
+        }
+      }
+    },
+    {
+      "name": "PUT Educacion",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/cv/educacion/1",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"institucion\": \"UTCH BIS\",\n  \"nivel\": \"TSU Desarrollo de Software\",\n  \"periodo\": \"Quinto cuatrimestre\",\n  \"fechaInicio\": \"2025-01\",\n  \"fechaFin\": null,\n  \"enCurso\": true\n}"
+        }
+      }
+    },
+    { "name": "DELETE Educacion", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/cv/educacion/1" } },
+
+    { "name": "GET Habilidades (todas)", "request": { "method": "GET", "url": "{{baseUrl}}/api/cv/habilidades" } },
+    { "name": "GET Habilidad por ID", "request": { "method": "GET", "url": "{{baseUrl}}/api/cv/habilidades/1" } },
+    {
+      "name": "POST Habilidad",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/cv/habilidades",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Docker\",\n  \"categoria\": \"DevOps\",\n  \"nivel\": \"Basico\"\n}"
+        }
+      }
+    },
+    {
+      "name": "PUT Habilidad",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/cv/habilidades/1",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"JavaScript (ES6+)\",\n  \"categoria\": \"Lenguaje de Programacion\",\n  \"nivel\": \"Avanzado\"\n}"
+        }
+      }
+    },
+    { "name": "DELETE Habilidad", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/cv/habilidades/1" } }
+  ]
+}
