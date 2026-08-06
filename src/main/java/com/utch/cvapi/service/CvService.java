@@ -6,7 +6,10 @@ import com.utch.cvapi.model.DatosPersonales;
 import com.utch.cvapi.model.ExperienciaLaboral;
 import com.utch.cvapi.model.FormacionAcademica;
 import com.utch.cvapi.model.Habilidad;
-import com.utch.cvapi.repository.CvDataStore;
+import com.utch.cvapi.repository.DatosPersonalesRepository;
+import com.utch.cvapi.repository.ExperienciaLaboralRepository;
+import com.utch.cvapi.repository.FormacionAcademicaRepository;
+import com.utch.cvapi.repository.HabilidadRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -14,50 +17,68 @@ import java.util.List;
 @Service
 public class CvService {
 
-    private final CvDataStore dataStore;
+    private final DatosPersonalesRepository datosPersonalesRepository;
+    private final ExperienciaLaboralRepository experienciaLaboralRepository;
+    private final FormacionAcademicaRepository formacionAcademicaRepository;
+    private final HabilidadRepository habilidadRepository;
 
-    public CvService(CvDataStore dataStore) {
-        this.dataStore = dataStore;
+    public CvService(DatosPersonalesRepository datosPersonalesRepository,
+                      ExperienciaLaboralRepository experienciaLaboralRepository,
+                      FormacionAcademicaRepository formacionAcademicaRepository,
+                      HabilidadRepository habilidadRepository) {
+        this.datosPersonalesRepository = datosPersonalesRepository;
+        this.experienciaLaboralRepository = experienciaLaboralRepository;
+        this.formacionAcademicaRepository = formacionAcademicaRepository;
+        this.habilidadRepository = habilidadRepository;
     }
 
     // ---------- CV completo ----------
 
     public CurriculumVitae obtenerCvCompleto() {
-        return dataStore.getCurriculumVitae();
+        CurriculumVitae cv = new CurriculumVitae();
+        cv.setDatosPersonales(obtenerDatosPersonales());
+        cv.setExperienciaLaboral(obtenerExperiencias());
+        cv.setFormacionAcademica(obtenerFormaciones());
+        cv.setHabilidades(obtenerHabilidades());
+        return cv;
     }
 
     // ---------- Datos Personales ----------
+    // Se asume una sola fila en la tabla (id = 1), igual que el JSON original.
 
     public DatosPersonales obtenerDatosPersonales() {
-        return dataStore.getCurriculumVitae().getDatosPersonales();
+        return datosPersonalesRepository.findById(1)
+                .orElseThrow(() -> new ResourceNotFoundException("Datos personales no encontrados"));
     }
 
     public DatosPersonales actualizarDatosPersonales(DatosPersonales nuevosDatos) {
-        dataStore.getCurriculumVitae().setDatosPersonales(nuevosDatos);
-        dataStore.guardarDatos();
-        return nuevosDatos;
+        DatosPersonales existente = obtenerDatosPersonales();
+        existente.setNombre(nuevosDatos.getNombre());
+        existente.setPerfilProfesional(nuevosDatos.getPerfilProfesional());
+        existente.setUniversidad(nuevosDatos.getUniversidad());
+        existente.setNivelEstudios(nuevosDatos.getNivelEstudios());
+        existente.setCorreo(nuevosDatos.getCorreo());
+        existente.setTelefono(nuevosDatos.getTelefono());
+        existente.setUbicacion(nuevosDatos.getUbicacion());
+        existente.setGithub(nuevosDatos.getGithub());
+        existente.setCertificaciones(nuevosDatos.getCertificaciones());
+        return datosPersonalesRepository.save(existente);
     }
 
     // ---------- Experiencia Laboral ----------
 
     public List<ExperienciaLaboral> obtenerExperiencias() {
-        return dataStore.getCurriculumVitae().getExperienciaLaboral();
+        return experienciaLaboralRepository.findAll();
     }
 
     public ExperienciaLaboral obtenerExperienciaPorId(Integer id) {
-        return obtenerExperiencias().stream()
-                .filter(e -> e.getId().equals(id))
-                .findFirst()
+        return experienciaLaboralRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Experiencia laboral con id " + id + " no encontrada"));
     }
 
     public ExperienciaLaboral crearExperiencia(ExperienciaLaboral nueva) {
-        List<ExperienciaLaboral> lista = obtenerExperiencias();
-        int nuevoId = lista.stream().mapToInt(ExperienciaLaboral::getId).max().orElse(0) + 1;
-        nueva.setId(nuevoId);
-        lista.add(nueva);
-        dataStore.guardarDatos();
-        return nueva;
+        nueva.setId(null); // el id lo genera Postgres (SERIAL), no lo asignamos a mano
+        return experienciaLaboralRepository.save(nueva);
     }
 
     public ExperienciaLaboral actualizarExperiencia(Integer id, ExperienciaLaboral datos) {
@@ -68,36 +89,28 @@ public class CvService {
         existente.setTecnologias(datos.getTecnologias());
         existente.setFechaInicio(datos.getFechaInicio());
         existente.setFechaFin(datos.getFechaFin());
-        dataStore.guardarDatos();
-        return existente;
+        return experienciaLaboralRepository.save(existente);
     }
 
     public void eliminarExperiencia(Integer id) {
         ExperienciaLaboral existente = obtenerExperienciaPorId(id);
-        obtenerExperiencias().remove(existente);
-        dataStore.guardarDatos();
+        experienciaLaboralRepository.delete(existente);
     }
 
     // ---------- Formacion Academica ----------
 
     public List<FormacionAcademica> obtenerFormaciones() {
-        return dataStore.getCurriculumVitae().getFormacionAcademica();
+        return formacionAcademicaRepository.findAll();
     }
 
     public FormacionAcademica obtenerFormacionPorId(Integer id) {
-        return obtenerFormaciones().stream()
-                .filter(f -> f.getId().equals(id))
-                .findFirst()
+        return formacionAcademicaRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Formacion academica con id " + id + " no encontrada"));
     }
 
     public FormacionAcademica crearFormacion(FormacionAcademica nueva) {
-        List<FormacionAcademica> lista = obtenerFormaciones();
-        int nuevoId = lista.stream().mapToInt(FormacionAcademica::getId).max().orElse(0) + 1;
-        nueva.setId(nuevoId);
-        lista.add(nueva);
-        dataStore.guardarDatos();
-        return nueva;
+        nueva.setId(null);
+        return formacionAcademicaRepository.save(nueva);
     }
 
     public FormacionAcademica actualizarFormacion(Integer id, FormacionAcademica datos) {
@@ -108,36 +121,28 @@ public class CvService {
         existente.setFechaInicio(datos.getFechaInicio());
         existente.setFechaFin(datos.getFechaFin());
         existente.setEnCurso(datos.isEnCurso());
-        dataStore.guardarDatos();
-        return existente;
+        return formacionAcademicaRepository.save(existente);
     }
 
     public void eliminarFormacion(Integer id) {
         FormacionAcademica existente = obtenerFormacionPorId(id);
-        obtenerFormaciones().remove(existente);
-        dataStore.guardarDatos();
+        formacionAcademicaRepository.delete(existente);
     }
 
     // ---------- Habilidades ----------
 
     public List<Habilidad> obtenerHabilidades() {
-        return dataStore.getCurriculumVitae().getHabilidades();
+        return habilidadRepository.findAll();
     }
 
     public Habilidad obtenerHabilidadPorId(Integer id) {
-        return obtenerHabilidades().stream()
-                .filter(h -> h.getId().equals(id))
-                .findFirst()
+        return habilidadRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Habilidad con id " + id + " no encontrada"));
     }
 
     public Habilidad crearHabilidad(Habilidad nueva) {
-        List<Habilidad> lista = obtenerHabilidades();
-        int nuevoId = lista.stream().mapToInt(Habilidad::getId).max().orElse(0) + 1;
-        nueva.setId(nuevoId);
-        lista.add(nueva);
-        dataStore.guardarDatos();
-        return nueva;
+        nueva.setId(null);
+        return habilidadRepository.save(nueva);
     }
 
     public Habilidad actualizarHabilidad(Integer id, Habilidad datos) {
@@ -145,13 +150,11 @@ public class CvService {
         existente.setNombre(datos.getNombre());
         existente.setCategoria(datos.getCategoria());
         existente.setNivel(datos.getNivel());
-        dataStore.guardarDatos();
-        return existente;
+        return habilidadRepository.save(existente);
     }
 
     public void eliminarHabilidad(Integer id) {
         Habilidad existente = obtenerHabilidadPorId(id);
-        obtenerHabilidades().remove(existente);
-        dataStore.guardarDatos();
+        habilidadRepository.delete(existente);
     }
 }

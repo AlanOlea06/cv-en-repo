@@ -1,11 +1,23 @@
 package com.utch.cvapi.model;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.util.List;
 
+@Entity
+@Table(name = "experiencia_laboral")
 public class ExperienciaLaboral {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
     @NotBlank(message = "El puesto es obligatorio")
@@ -15,22 +27,18 @@ public class ExperienciaLaboral {
     private String organizacion;
 
     private String descripcion;
+
+    @JdbcTypeCode(SqlTypes.ARRAY)
+    @Column(columnDefinition = "text[]")
     private List<String> tecnologias;
+
+    @Column(name = "fecha_inicio")
     private String fechaInicio;
+
+    @Column(name = "fecha_fin")
     private String fechaFin;
 
     public ExperienciaLaboral() {
-    }
-
-    public ExperienciaLaboral(Integer id, String puesto, String organizacion, String descripcion,
-                               List<String> tecnologias, String fechaInicio, String fechaFin) {
-        this.id = id;
-        this.puesto = puesto;
-        this.organizacion = organizacion;
-        this.descripcion = descripcion;
-        this.tecnologias = tecnologias;
-        this.fechaInicio = fechaInicio;
-        this.fechaFin = fechaFin;
     }
 
     public Integer getId() {

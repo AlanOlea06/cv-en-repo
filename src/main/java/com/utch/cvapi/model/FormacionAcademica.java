@@ -1,9 +1,19 @@
 package com.utch.cvapi.model;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 
+@Entity
+@Table(name = "formacion_academica")
 public class FormacionAcademica {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
     @NotBlank(message = "La institucion es obligatoria")
@@ -13,22 +23,17 @@ public class FormacionAcademica {
     private String nivel;
 
     private String periodo;
+
+    @Column(name = "fecha_inicio")
     private String fechaInicio;
+
+    @Column(name = "fecha_fin")
     private String fechaFin;
+
+    @Column(name = "en_curso")
     private boolean enCurso;
 
     public FormacionAcademica() {
-    }
-
-    public FormacionAcademica(Integer id, String institucion, String nivel, String periodo,
-                               String fechaInicio, String fechaFin, boolean enCurso) {
-        this.id = id;
-        this.institucion = institucion;
-        this.nivel = nivel;
-        this.periodo = periodo;
-        this.fechaInicio = fechaInicio;
-        this.fechaFin = fechaFin;
-        this.enCurso = enCurso;
     }
 
     public Integer getId() {

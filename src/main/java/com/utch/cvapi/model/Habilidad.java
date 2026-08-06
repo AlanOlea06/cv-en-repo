@@ -1,9 +1,18 @@
 package com.utch.cvapi.model;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 
+@Entity
+@Table(name = "habilidades")
 public class Habilidad {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
     @NotBlank(message = "El nombre de la habilidad es obligatorio")
@@ -13,13 +22,6 @@ public class Habilidad {
     private String nivel;
 
     public Habilidad() {
-    }
-
-    public Habilidad(Integer id, String nombre, String categoria, String nivel) {
-        this.id = id;
-        this.nombre = nombre;
-        this.categoria = categoria;
-        this.nivel = nivel;
     }
 
     public Integer getId() {
