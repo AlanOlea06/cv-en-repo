@@ -1,52 +1,89 @@
-# CV API — Aplicaciones Web Orientadas a Servicios (U3 > E2)
+# CV API — Aplicaciones Web Orientadas a Servicios (U4 > E1)
 
 API RESTful hecha con **Spring Boot** que expone los datos del CV de Alan (datos
 personales, experiencia laboral, formación académica y habilidades) con las
-4 operaciones CRUD, en formato **JSON** estricto.
+4 operaciones CRUD, en formato **JSON** estricto. Desplegada en **Railway**
+con persistencia en **PostgreSQL (Supabase)**.
 
-## Requisitos previos
+## API desplegada
+
+🌐 **URL pública:** `https://cv-en-repo-production.up.railway.app`
+
+Prueba rápida:
+```bash
+curl https://cv-en-repo-production.up.railway.app/api/cv
+```
+
+## Requisitos previos (para correr en local)
 
 - **JDK 17** o superior
-- **Maven 3.8+** (o usa el wrapper `mvnw` si lo agregas con `mvn -N wrapper:wrapper`)
-- Java IDE recomendado: IntelliJ IDEA / Spring Tool Suite / VS Code con extensión Java
+- **Maven 3.8+** (el proyecto incluye el wrapper `mvnw`)
+- Una base de datos PostgreSQL (recomendado: proyecto gratuito en [Supabase](https://supabase.com))
 
-## Cómo ejecutar
+## Variables de entorno
+
+La app lee la configuración de base de datos desde variables de entorno, no hay
+credenciales quemadas en el código:
+
+| Variable | Descripción | Ejemplo |
+|---|---|---|
+| `DATABASE_URL` | Cadena de conexión JDBC a Postgres | `jdbc:postgresql://host:6543/postgres?sslmode=require` |
+| `DB_USER` | Usuario de la base de datos | `postgres.xxxxxxxxxxxx` |
+| `DB_PASSWORD` | Contraseña de la base de datos | *(la tuya)* |
+
+En Supabase, estos valores se obtienen desde el botón **Connect** del proyecto,
+pestaña **Transaction pooler** (puerto `6543`).
+
+## Cómo ejecutar en local
 
 ```bash
 cd cv-api
-mvn spring-boot:run
+export DATABASE_URL="jdbc:postgresql://tu-host.pooler.supabase.com:6543/postgres?sslmode=require"
+export DB_USER="tu-usuario"
+export DB_PASSWORD="tu-password"
+./mvnw spring-boot:run
 ```
 
 La API queda disponible en `http://localhost:8080`.
 
-> **Nota:** no pude compilar/probar este proyecto en el entorno donde lo generé porque
-> no tiene salida a Maven Central (solo a un set limitado de dominios). El código
-> sigue exactamente las convenciones estándar de Spring Boot 3 / Jakarta, pero te
-> recomiendo correr `mvn clean install` en tu máquina antes de grabar el video, por si
-> hay que ajustar algún detalle mínimo.
+## Base de datos
 
-Al arrancar por primera vez, la app copia los datos semilla
-(`src/main/resources/cv-data-seed.json`, ya con tu información real) hacia
-`data/cv-data.json`, que es el archivo que se lee/escribe en cada petición.
-Así los cambios (POST/PUT/DELETE) persisten entre reinicios, igual que en
-VoluntApp y ChamApp.
+Las tablas se crean manualmente en el **SQL Editor** de Supabase (no se usa
+`ddl-auto` de Hibernate en producción). El script de creación de tablas y carga
+de datos iniciales está en `migracion_supabase.sql`, en la raíz del proyecto.
+
+Tablas: `datos_personales`, `experiencia_laboral`, `formacion_academica`, `habilidades`.
+
+## Despliegue
+
+El proyecto se despliega en **Railway** vía Dockerfile (Railway no tiene runtime
+nativo para Java, así que se construye una imagen con Maven + JDK 17):
+
+1. Railway detecta el `Dockerfile` en la raíz y construye la imagen automáticamente
+   con cada push a la rama `main`.
+2. Las variables `DATABASE_URL`, `DB_USER`, `DB_PASSWORD` se configuran en
+   Railway → pestaña **Variables**.
+3. Railway asigna el puerto dinámicamente vía la variable `PORT`, que la app
+   lee con `server.port=${PORT:8080}`.
+4. La URL pública se genera en **Settings → Networking → Generate Domain**.
 
 ## Estructura del proyecto
 
 ```
 cv-api/
+├── Dockerfile                        # Imagen de build + runtime para Railway
+├── migracion_supabase.sql            # Schema y datos iniciales de Supabase
 ├── pom.xml
 ├── src/main/java/com/utch/cvapi/
-│   ├── CvApiApplication.java        # Clase principal
-│   ├── controller/CvController.java # Endpoints REST
-│   ├── service/CvService.java       # Lógica de negocio + generación de IDs
-│   ├── repository/CvDataStore.java  # Persistencia en archivo JSON
-│   ├── model/                       # DatosPersonales, ExperienciaLaboral,
-│   │                                 # FormacionAcademica, Habilidad, CurriculumVitae
-│   └── exception/                   # Manejo global de errores (404 / 400 / 500)
+│   ├── CvApiApplication.java         # Clase principal
+│   ├── controller/CvController.java  # Endpoints REST
+│   ├── service/CvService.java        # Lógica de negocio
+│   ├── repository/                   # Interfaces JpaRepository (una por entidad)
+│   ├── model/                        # Entidades JPA: DatosPersonales, ExperienciaLaboral,
+│   │                                  # FormacionAcademica, Habilidad, CurriculumVitae
+│   └── exception/                    # Manejo global de errores (404 / 400 / 500)
 ├── src/main/resources/
-│   ├── application.properties
-│   └── cv-data-seed.json            # Datos iniciales de tu CV
+│   └── application.properties
 └── postman/CV-API.postman_collection.json
 ```
 
@@ -87,47 +124,22 @@ si es un error de validación de campos obligatorios), por ejemplo un 404:
 }
 ```
 
-## Ejemplos con curl
+## Ejemplos con curl (contra la API en producción)
 
 ```bash
 # Leer el CV completo
-curl http://localhost:8080/api/cv
+curl https://cv-en-repo-production.up.railway.app/api/cv
 
 # Crear una nueva habilidad
-curl -X POST http://localhost:8080/api/cv/habilidades \
+curl -X POST https://cv-en-repo-production.up.railway.app/api/cv/habilidades \
   -H "Content-Type: application/json" \
-  -d '{"nombre":"Docker","categoria":"DevOps","nivel":"Basico"}'
+  -d '{"nombre":"Docker","categoria":"DevOps","nivel":"Intermedio"}'
 
-# Actualizar una experiencia (id 2)
-curl -X PUT http://localhost:8080/api/cv/experiencia/2 \
+# Actualizar una experiencia (id 1)
+curl -X PUT https://cv-en-repo-production.up.railway.app/api/cv/experiencia/1 \
   -H "Content-Type: application/json" \
-  -d '{"puesto":"Desarrollador Senior","organizacion":"Finbalance","descripcion":"...","tecnologias":["React Native"],"fechaInicio":"2026-02","fechaFin":"Presente"}'
+  -d '{"puesto":"Full-Stack Developer","organizacion":"Undefined_Club","descripcion":"...","tecnologias":["React","Node.js"],"fechaInicio":"2026-01","fechaFin":"Presente"}'
 
-# Eliminar una formación académica (id 1)
-curl -X DELETE http://localhost:8080/api/cv/educacion/1
+# Eliminar una experiencia (id 8)
+curl -X DELETE https://cv-en-repo-production.up.railway.app/api/cv/experiencia/8
 ```
-
-También puedes importar `postman/CV-API.postman_collection.json` en Postman
-para probar cada endpoint con un clic — útil para grabar el video de evidencia.
-
-## Cómo esto cubre la rúbrica
-
-- **Funcionalidad CRUD:** las 4 operaciones (Create/Read/Update/Delete) están
-  implementadas para experiencia, educación y habilidades; datos personales
-  tiene Read/Update (es un recurso único, no una lista).
-- **Diseño de arquitectura REST:** métodos HTTP correctos (GET/POST/PUT/DELETE),
-  códigos de estado semánticos (200, 201, 204, 404, 400, 500) y URLs con
-  sustantivos en plural (`/experiencia`, `/educacion`, `/habilidades`).
-- **Manejo de datos y JSON:** `@Valid` + `jakarta.validation` en los modelos
-  evita campos vacíos en los campos obligatorios; la respuesta de error de
-  validación (400) lista qué campo falló.
-- **Calidad de código:** capas separadas (`controller` → `service` →
-  `repository`), manejo global de excepciones, sin lógica duplicada.
-
-## Para el video de evidencia
-
-Muestra en orden: GET del CV completo, luego GET/POST/PUT/DELETE de al menos
-una de las tres colecciones (experiencia, educación o habilidades), y un caso
-de error (por ejemplo GET a un id que no existe, para ver el 404). Después
-enseña brevemente el código: `CvController`, `CvService`, y el archivo
-`data/cv-data.json` cambiando en tiempo real conforme haces las peticiones.
